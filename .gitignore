@@ -1,4 +1,3 @@
-Set-Content -Path .gitignore -Value @"
 # Entornos virtuales
 .venv/
 .venv-win/
@@ -14,6 +13,9 @@ __pycache__/
 .vscode/
 .idea/
 
+# Resultados generados al ejecutar las evaluaciones (se regeneran en cada corrida)
+results/*
+!results/.gitkeep
+
 # Logs y temporales
 *.log
-"@
