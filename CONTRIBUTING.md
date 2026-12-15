@@ -8,8 +8,8 @@ el modo hardware se quedaron fuera de `main` porque un PR se hizo sobre una base
 
 | Integrante | Rol | GitHub |
 |---|---|---|
-| Arturo Said González Mercado | Desarrollador, integrador | por confirmar |
-| Omar Francisco Moreno Zamora | Documentador, desarrollador | OmarZam90 |
+| Arturo Said González Mercado | Desarrollador, integrador, administrador del repositorio | MrDeveloper25 |
+| Omar Francisco Moreno Zamora | Documentador, desarrollador | Omar-MZam |
 | Andrés Maximiliano Manzo Padilla | Desarrollador, pruebas | jstNakani |
 | Jorge Ernesto Lopez Arce Delgado | Tutor | — |
 
