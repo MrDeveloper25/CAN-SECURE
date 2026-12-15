@@ -1,10 +1,44 @@
 # CAN-Secure
 
+Capa de seguridad para redes CAN: cifrado autenticado AES-256-GCM, protección anti-replay,
+gestión de claves y un IDS que detecta spoofing, replay y DoS. Prototipo académico que corre
+sobre un bus CAN virtual, sin hardware.
+
+## Inicio rápido
+
+### Windows
+
+Doble clic en `run.bat`, o desde una terminal en la raíz del proyecto:
+
+```bat
+run.bat
+```
+
+La primera vez crea el entorno virtual `.venv-win` e instala las dependencias. Después muestra
+un menú para correr las pruebas, la comparación baseline vs. CAN-Secure y las demos.
+
+### Linux / macOS
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 -m eval.manual_test --all     # 14 pruebas de integración
+python3 -m eval.comparison            # baseline vs. CAN-Secure
+```
+
+### Para el equipo
+
+- Cómo trabajar con ramas y PRs: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Tareas, responsables y fases: [docs/PLAN.md](docs/PLAN.md)
+
+---
+
 ## 0. Resumen de decisiones clave
 
 | Decisión | Elección | Justificación breve |
 |---|---|---|
-| Formato de trama | **Frame dividido sobre CAN-FD | Permite separar payload cifrado y metadatos de autenticación |
+| Formato de trama | **Frame dividido sobre CAN-FD** | Permite separar payload cifrado y metadatos de autenticación |
 | Cifrado y autenticación | AES-256-GCM, nonce de 96 bits y tag de 128 bits | Proporciona confidencialidad e integridad/autenticidad en una operación |
 | Anti-replay | Contador monotónico por ID, actualizado solo después de autenticar | Un paquete repetido no se entrega a la aplicación |
 | Gestión de claves | Clave demo en modo manual; almacén local persistente disponible para pruebas | No sustituye a un HSM/secure element ni define provisión remota de producción |
@@ -36,14 +70,18 @@ Al enviar, CAN-Secure cifra el payload y autentica con AES-GCM el payload cifrad
 ### Estructura de módulos
 
 ```
-can-secure/
+CAN-SECURE/
+├── run.bat                  # lanzador para Windows (crea el entorno y muestra un menú)
+├── requirements.txt         # python-can, cryptography
+├── CONTRIBUTING.md          # reglas de ramas, commits y PRs del equipo
 ├── core/
 │   ├── crypto.py            # Cifrado/descifrado autenticado AES-GCM
 │   ├── key_manager.py       # claves simétricas por ECU, rotación
 │   ├── frame_codec.py       # empaqueta/desempaqueta nonce + tag + contador
 │   ├── frame_reassembler.py # valida y reúne los dos frames por ID/contador
 │   ├── replay_guard.py      # contador de secuencia / ventana anti-replay
-│   └── failure_policy.py    # política de respuesta ante fallos de verificación
+│   ├── failure_policy.py    # política de respuesta ante fallos de verificación
+│   └── platform_compat.py   # bloqueo de archivos y permisos en Linux y Windows
 ├── nodes/
 │   ├── secure_ecu.py        # nodo que envía y recibe tramas autenticadas
 │   └── ids_monitor.py       # sniffer que analiza tráfico y detecta anomalías
@@ -52,12 +90,17 @@ can-secure/
 │   ├── replay.py
 │   └── dos_flood.py
 ├── sim/
-│   └── setup_vcan.sh        # crea la interfaz virtual vcan0
-└── eval/
-    ├── baseline_run.py      # demo de ataques SIN CAN-Secure (línea base)
-    ├── secure_run.py        # demo de ataques CON CAN-Secure
-    ├── comparison.py        # compara ambos modos en escenarios emparejados
-    └── metrics.py           # resume las métricas de la comparación
+│   └── setup_vcan.sh        # crea la interfaz virtual vcan0 (Linux)
+├── eval/
+│   ├── manual_test.py       # 14 pruebas de integración (menú o --all)
+│   ├── baseline_run.py      # demo de ataques SIN CAN-Secure (línea base)
+│   ├── secure_run.py        # demo de ataques CON CAN-Secure
+│   ├── comparison.py        # compara ambos modos en escenarios emparejados
+│   └── metrics.py           # resume las métricas de la comparación
+├── results/                 # salidas JSON de las evaluaciones (no se versionan)
+├── docs/
+│   └── PLAN.md              # tareas, responsables y fases
+└── .github/                 # plantillas de PR e issues
 ```
 
 ---
@@ -148,7 +191,7 @@ Opciones disponibles:
 
 ```bash
 python3 -m eval.comparison --runs 5 --dos-count 100
-python3 -m eval.comparison --runs 3 --dos-count 100 --output /tmp/can-secure-results.json
+python3 -m eval.comparison --runs 3 --dos-count 100 --output results/comparacion.json
 ```
 
 `--runs` debe ser positivo; `--dos-count` debe ser al menos 51 para superar el umbral actual del IDS. El JSON opcional incluye configuración, resumen y resultados por escenario/corrida. El reporte es determinista en la cantidad de eventos, pero las latencias varían con el equipo y la carga; son mediciones locales del bus virtual, no latencia física CAN ni rendimiento de hardware embebido. Los bytes reportados son los payloads de los frames, no incluyen arbitraje, CRC, bit stuffing ni el tiempo real de bus. Los resultados validan estos escenarios definidos, no son una certificación ni evidencia suficiente para producción. `baseline_run.py` y `secure_run.py` se conservan como demos aisladas; para una comparación use `eval.comparison`.
