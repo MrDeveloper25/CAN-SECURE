@@ -96,9 +96,11 @@ CAN-SECURE/
 │   ├── baseline_run.py      # demo de ataques SIN CAN-Secure (línea base)
 │   ├── secure_run.py        # demo de ataques CON CAN-Secure
 │   ├── comparison.py        # compara ambos modos en escenarios emparejados
-│   └── metrics.py           # resume las métricas de la comparación
+│   ├── metrics.py           # resume las métricas de la comparación
+│   └── security_cost.py     # costo de AES-GCM en CAN-FD vs. MAC truncado tipo SecOC
 ├── results/                 # salidas JSON de las evaluaciones (no se versionan)
 ├── docs/
+│   ├── costo-seguridad.md   # resultados de eval/security_cost.py
 │   └── PLAN.md              # tareas, responsables y fases
 └── .github/                 # plantillas de PR e issues
 ```
